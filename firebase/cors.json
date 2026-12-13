@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["http://127.0.0.1:3001", "http://localhost:3001", "https://YOUR-USER.github.io"],
+    "method": ["GET", "HEAD"],
+    "maxAgeSeconds": 3600,
+    "responseHeader": ["Content-Type", "Content-Length", "Content-Disposition"]
+  }
+]

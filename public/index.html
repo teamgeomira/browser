@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<!--
+  Delad Mapp Online · v3.0.0
+  © 2026 Vinicio Atiencia · MIT License (see LICENSE)
+-->
+<html lang="sv" data-theme="dark" data-density="comfortable" data-card-size="m">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#070b18">
+    <meta name="author" content="Vinicio Atiencia">
+    <meta name="copyright" content="© 2026 Vinicio Atiencia">
+    <meta name="description" content="Delad Mapp Online – dela filer snabbt mellan användare i realtid.">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https://res.cloudinary.com https://firebasestorage.googleapis.com https://*.firebaseapp.com https://*.firebaseio.com; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://*.googleapis.com https://api.cloudinary.com https://res.cloudinary.com https://firebasestorage.googleapis.com http://127.0.0.1:3001 http://localhost:3001; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <title>Delad Mapp Online</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <a class="skip-link" href="#workspace" data-i18n="a11y.skip">Hoppa till innehållet</a>
+    <div id="srAnnouncer" class="sr-only" aria-live="polite"></div>
+
+    <div id="offlineBanner" class="banner banner-offline" role="alert" hidden>
+        <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+        <span data-i18n="network.banner">Ingen anslutning.</span>
+        <button class="btn btn-sm" id="offlineRetryBtn" type="button" data-i18n="common.retry">Försök igen</button>
+    </div>
+
+    <div class="app">
+        <!-- ================= TOPBAR ================= -->
+        <header class="topbar glass">
+            <button id="sidebarToggle" class="icon-btn" type="button" data-i18n-aria-label="a11y.toggleSidebar" aria-controls="sidebar" aria-expanded="true">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+            <div class="brand">
+                <span class="brand-logo" aria-hidden="true"><img src="assets/icon-192.png" alt="" width="36" height="36"></span>
+                <span class="brand-text">
+                    <span class="brand-name">Delad Mapp</span>
+                    <span class="brand-sub" data-i18n="app.tagline">Dela filer i realtid</span>
+                </span>
+            </div>
+
+            <div class="global-search" id="globalSearch" role="search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="search.placeholder" data-i18n-aria-label="search.aria" aria-keyshortcuts="Control+K F3">
+                <button id="searchClear" class="icon-btn icon-btn-xs" type="button" data-i18n-aria-label="search.clear" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                <kbd class="kbd-hint" id="searchKbd">Ctrl K</kbd>
+            </div>
+
+            <div class="topbar-right">
+                <button class="icon-btn hide-sm" id="paletteBtn" type="button" data-i18n-aria-label="palette.title" data-i18n-title="palette.titleKey" aria-keyshortcuts="F10"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>
+                <button class="icon-btn hide-sm" id="notesBtn" type="button" data-i18n-aria-label="notes.title" data-i18n-title="notes.titleKey" aria-keyshortcuts="F9"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i><span class="dot-badge" id="notesBadge" hidden>0</span></button>
+                <button class="icon-btn hide-sm sync-indicator" id="syncIndicator" type="button" data-i18n-aria-label="sync.title"><i class="fa-solid fa-desktop" aria-hidden="true"></i></button>
+                <div class="quota" id="quota" data-i18n-title="quota.title">
+                    <i class="fa-solid fa-hard-drive" aria-hidden="true"></i>
+                    <div class="quota-body">
+                        <span id="quotaText"></span>
+                        <div class="meter" id="quotaMeter" role="progressbar" data-i18n-aria-label="quota.aria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <div class="meter-fill" id="quotaFill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="presence" id="presence">
+                    <div class="avatars" id="presenceAvatars" aria-hidden="true"></div>
+                    <span class="user-count" id="userCount"><span class="dot" aria-hidden="true"></span><span id="onlineUsers">1</span><span class="online-label" id="onlineLabel">online</span></span>
+                </div>
+                <div class="lang-switch" id="langSwitch" role="group" data-i18n-aria-label="settings.language">
+                    <button type="button" data-lang="sv" aria-pressed="true" title="Svenska">SV</button>
+                    <button type="button" data-lang="es" aria-pressed="false" title="Español">ES</button>
+                    <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+                </div>
+                <button class="user-chip" id="userChip" type="button" data-i18n-title="user.editProfile">
+                    <span class="avatar" data-user-initials>?</span><span class="user-chip-name" data-user-name></span>
+                </button>
+                <div class="menu-wrap">
+                    <button id="settingsBtn" class="icon-btn" type="button" data-i18n-aria-label="settings.title" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsMenu">
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                    </button>
+                    <div id="settingsMenu" class="dropdown glass" role="dialog" data-i18n-aria-label="settings.title" hidden>
+                        <h2 data-i18n="settings.title">Inställningar</h2>
+                        <div class="settings-user">
+                            <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                            <span id="settingsUserName"></span>
+                            <button class="btn btn-ghost btn-sm" id="settingsProfileBtn" type="button" data-i18n="user.editProfile">Redigera profil</button>
+                        </div>
+                        <fieldset class="field">
+                            <legend data-i18n="settings.language">Språk</legend>
+                            <div class="segmented">
+                                <label><input type="radio" name="lang" value="sv"><span>Svenska</span></label>
+                                <label><input type="radio" name="lang" value="es"><span>Español</span></label>
+                                <label><input type="radio" name="lang" value="en"><span>English</span></label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="field">
+                            <legend data-i18n="settings.density">Täthet</legend>
+                            <div class="segmented">
+                                <label><input type="radio" name="density" value="comfortable"><span data-i18n="settings.comfortable">Bekväm</span></label>
+                                <label><input type="radio" name="density" value="compact"><span data-i18n="settings.compact">Kompakt</span></label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="field">
+                            <legend data-i18n="settings.cardSize">Kortstorlek</legend>
+                            <div class="segmented">
+                                <label><input type="radio" name="cardSize" value="s"><span>S</span></label>
+                                <label><input type="radio" name="cardSize" value="m"><span>M</span></label>
+                                <label><input type="radio" name="cardSize" value="l"><span>L</span></label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="field">
+                            <legend data-i18n="settings.themeLabel">Tema</legend>
+                            <div class="segmented">
+                                <label><input type="radio" name="theme" value="dark"><span><i class="fa-solid fa-moon" aria-hidden="true"></i>&nbsp;<span data-i18n="settings.theme.dark">Mörkt</span></span></label>
+                                <label><input type="radio" name="theme" value="light"><span><i class="fa-solid fa-sun" aria-hidden="true"></i>&nbsp;<span data-i18n="settings.theme.light">Ljust</span></span></label>
+                                <label><input type="radio" name="theme" value="auto"><span data-i18n="settings.theme.auto">System</span></label>
+                            </div>
+                        </fieldset>
+                        <div class="dropdown-foot">
+                            <button class="btn btn-ghost btn-sm" id="settingsHelpBtn" type="button"><i class="fa-solid fa-keyboard" aria-hidden="true"></i> <span data-i18n="help.short">Kortkommandon</span></button>
+                            <button class="btn btn-ghost btn-sm" id="settingsAboutBtn" type="button"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <span data-i18n="about.short">Om</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main">
+            <!-- ================= SIDEBAR ================= -->
+            <aside class="sidebar glass" id="sidebar" data-i18n-aria-label="a11y.sidebar">
+                <div class="sidebar-scroll">
+                    <div class="dup-banner" id="dupBanner" role="status" hidden>
+                        <i class="fa-solid fa-clone" aria-hidden="true"></i>
+                        <span id="dupBannerText"></span>
+                        <button class="btn btn-sm btn-primary" id="dupMergeBtn" type="button" data-i18n="dup.mergeShort">Slå ihop</button>
+                    </div>
+
+                    <section class="side-section" aria-labelledby="foldersHeading">
+                        <div class="side-head">
+                            <h2 id="foldersHeading" data-i18n="sidebar.folders">Mappar</h2>
+                            <button class="icon-btn icon-btn-xs" id="newFolderInlineBtn" type="button" data-i18n-aria-label="folder.new" data-i18n-title="folder.new"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                        </div>
+                        <ul class="tree" id="folderTree" role="tree" aria-labelledby="foldersHeading"></ul>
+                    </section>
+
+                    <section class="side-section" aria-labelledby="quickHeading">
+                        <div class="side-head"><h2 id="quickHeading" data-i18n="sidebar.quick">Snabbfilter</h2></div>
+                        <div class="chips" id="quickFilters" role="group" aria-labelledby="quickHeading">
+                            <button class="chip" type="button" data-quick="all" aria-pressed="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <span data-i18n="quick.all">Alla</span></button>
+                            <button class="chip" type="button" data-quick="recent" aria-pressed="false"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <span data-i18n="tab.recent">Senaste</span></button>
+                            <button class="chip" type="button" data-quick="favorites" aria-pressed="false"><i class="fa-solid fa-star" aria-hidden="true"></i> <span data-i18n="tab.favorites">Favoriter</span></button>
+                            <button class="chip" type="button" data-quick="trash" aria-pressed="false"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> <span data-i18n="tab.trash">Papperskorg</span></button>
+                        </div>
+                    </section>
+
+                    <section class="side-section" aria-labelledby="toolsHeading">
+                        <div class="side-head"><h2 id="toolsHeading" data-i18n="sidebar.tools">Verktyg</h2></div>
+                        <ul class="side-list" id="toolList">
+                            <li><button type="button" data-tool="palette" style="--c:var(--accent-text)"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span class="label" data-i18n="palette.title">Kommandopalett</span><kbd>F10</kbd></button></li>
+                            <li><button type="button" data-tool="notes" style="--c:var(--tag-amber)"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i><span class="label" data-i18n="notes.title">Anteckningar</span><kbd>F9</kbd></button></li>
+                            <li><button type="button" data-tool="sync" style="--c:var(--tag-green)"><i class="fa-solid fa-desktop" aria-hidden="true"></i><span class="label" data-i18n="sync.title">Synka med datorn</span></button></li>
+                            <li><button type="button" data-tool="dups" style="--c:var(--tag-pink)"><i class="fa-solid fa-clone" aria-hidden="true"></i><span class="label" data-i18n="tools.findDuplicates">Hitta dubbletter</span></button></li>
+                            <li><button type="button" data-tool="csv" style="--c:var(--ft-excel)"><i class="fa-solid fa-file-csv" aria-hidden="true"></i><span class="label" data-i18n="tools.exportCsv">Exportera lista (CSV)</span></button></li>
+                            <li><button type="button" data-tool="manual" style="--c:var(--tag-cyan)"><i class="fa-solid fa-book" aria-hidden="true"></i><span class="label" data-i18n="manual.title">Hjälpmanual</span><kbd>F1</kbd></button></li>
+                        </ul>
+                    </section>
+
+                    <section class="side-section" aria-labelledby="typesHeading">
+                        <div class="side-head"><h2 id="typesHeading" data-i18n="sidebar.types">Filtyper</h2></div>
+                        <ul class="side-list" id="typeList"></ul>
+                    </section>
+
+                    <section class="side-section" aria-labelledby="tagsHeading">
+                        <div class="side-head"><h2 id="tagsHeading" data-i18n="tags.title">Etiketter</h2></div>
+                        <ul class="side-list" id="tagList"></ul>
+                    </section>
+                </div>
+                <div class="sidebar-footer">
+                    <button id="newFolderBtn" class="btn btn-primary btn-block btn-glow" type="button" aria-keyshortcuts="N F7">
+                        <i class="fa-solid fa-folder-plus" aria-hidden="true"></i> <span data-i18n="folder.new">Ny mapp</span>
+                    </button>
+                </div>
+            </aside>
+            <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+            <!-- ================= WORKSPACE ================= -->
+            <main class="workspace" id="workspace" tabindex="-1">
+                <div class="tabs glass" role="tablist" data-i18n-aria-label="a11y.tabs" id="tabs">
+                    <button class="tab" role="tab" type="button" id="tab-files" data-tab="files" aria-controls="tabPanel" aria-selected="true"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> <span data-i18n="tab.files">Filer</span> <span class="tab-badge" id="badge-files" hidden></span></button>
+                    <button class="tab" role="tab" type="button" id="tab-recent" data-tab="recent" aria-controls="tabPanel" aria-selected="false" tabindex="-1"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <span data-i18n="tab.recent">Senaste</span> <span class="tab-badge" id="badge-recent" hidden></span></button>
+                    <button class="tab" role="tab" type="button" id="tab-favorites" data-tab="favorites" aria-controls="tabPanel" aria-selected="false" tabindex="-1"><i class="fa-solid fa-star" aria-hidden="true"></i> <span data-i18n="tab.favorites">Favoriter</span> <span class="tab-badge" id="badge-favorites" hidden></span></button>
+                    <button class="tab" role="tab" type="button" id="tab-trash" data-tab="trash" aria-controls="tabPanel" aria-selected="false" tabindex="-1"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> <span data-i18n="tab.trash">Papperskorg</span> <span class="tab-badge" id="badge-trash" hidden></span></button>
+                    <button class="tab" role="tab" type="button" id="tab-stats" data-tab="stats" aria-controls="tabPanel" aria-selected="false" tabindex="-1"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> <span data-i18n="tab.stats">Statistik</span></button>
+                </div>
+
+                <div id="tabPanel" class="tab-panel" role="tabpanel" aria-labelledby="tab-files">
+                    <div class="ws-header">
+                        <div class="ws-heading">
+                            <nav class="breadcrumb" id="breadcrumb" data-i18n-aria-label="a11y.breadcrumb"></nav>
+                            <h1 class="workspace-title" id="currentFolder"></h1>
+                            <p class="workspace-subtitle" id="workspaceSubtitle"></p>
+                        </div>
+                        <div class="ws-actions" id="wsActions">
+                            <button class="btn btn-secondary" id="newSubfolderBtn" type="button"><i class="fa-solid fa-folder-plus" aria-hidden="true"></i> <span class="btn-label" data-i18n="folder.subfolder">Undermapp</span></button>
+                            <button class="btn btn-primary btn-glow" id="uploadBtn" type="button" aria-keyshortcuts="U F4"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> <span data-i18n="action.upload">Ladda upp filer</span></button>
+                            <button class="btn btn-danger" id="emptyTrashBtn" type="button" hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> <span data-i18n="trash.empty">Töm papperskorgen</span></button>
+                        </div>
+                    </div>
+
+                    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="dropzoneHint">
+                        <div class="dropzone-icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                        <div class="dropzone-text">
+                            <strong id="dropzoneTitle"></strong>
+                            <span id="dropzoneHint"></span>
+                        </div>
+                        <span class="btn btn-secondary" aria-hidden="true" data-i18n="dropzone.choose">Välj filer</span>
+                    </div>
+                    <input type="file" id="fileInput" multiple hidden>
+
+                    <div class="toolbar" id="toolbar">
+                        <div class="toolbar-group">
+                            <div class="segmented" role="group" data-i18n-aria-label="toolbar.viewType">
+                                <button type="button" id="viewGridBtn" data-view="grid" aria-pressed="true" aria-keyshortcuts="G"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> <span class="btn-label" data-i18n="toolbar.grid">Rutnät</span></button>
+                                <button type="button" id="viewListBtn" data-view="list" aria-pressed="false" aria-keyshortcuts="L"><i class="fa-solid fa-list" aria-hidden="true"></i> <span class="btn-label" data-i18n="toolbar.list">Lista</span></button>
+                            </div>
+                            <button class="icon-btn icon-btn-sm" id="densityBtn" type="button" aria-pressed="false"><i class="fa-solid fa-compress" aria-hidden="true"></i></button>
+                            <span class="count-label" id="countLabel" aria-live="polite"></span>
+                        </div>
+                        <div class="toolbar-group">
+                            <button class="btn btn-ghost btn-sm" id="selectAllBtn" type="button" aria-keyshortcuts="Control+A"><i class="fa-regular fa-square-check" aria-hidden="true"></i> <span class="btn-label" data-i18n="toolbar.selectAll">Markera alla</span></button>
+                            <label class="sr-only" for="sortSelect" data-i18n="toolbar.sortBy">Sortera efter</label>
+                            <select id="sortSelect" class="select select-inline">
+                                <option value="date-desc" data-i18n="sort.dateDesc">Senaste först</option>
+                                <option value="date-asc" data-i18n="sort.dateAsc">Äldsta först</option>
+                                <option value="name-asc" data-i18n="sort.nameAsc">Namn A–Ö</option>
+                                <option value="name-desc" data-i18n="sort.nameDesc">Namn Ö–A</option>
+                                <option value="size-desc" data-i18n="sort.sizeDesc">Största först</option>
+                                <option value="size-asc" data-i18n="sort.sizeAsc">Minsta först</option>
+                            </select>
+                            <button class="btn btn-secondary btn-sm" id="filtersBtn" type="button" aria-haspopup="dialog">
+                                <i class="fa-solid fa-sliders" aria-hidden="true"></i> <span data-i18n="filters.button">Filter</span> <span class="badge-count" id="filtersCount" hidden>0</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="active-filters" id="activeFilters" hidden></div>
+
+                    <div class="file-grid" id="fileGrid" role="list" data-i18n-aria-label="a11y.files"></div>
+                    <div id="statsView" hidden></div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ================= STATUS BAR ================= -->
+        <footer class="statusbar glass">
+            <span class="status-item conn" id="connStatus"><span class="conn-dot" aria-hidden="true"></span><span id="connText"></span></span>
+            <button class="status-btn" id="queueToggle" type="button" aria-expanded="false" aria-controls="queuePanel">
+                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                <span class="queue-summary" id="queueSummary"></span>
+                <span class="mini-progress" aria-hidden="true"><span id="queueMiniFill"></span></span>
+            </button>
+            <button class="status-btn status-error" id="errorsBtn" type="button" hidden>
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> <span id="errorsLabel"></span>
+            </button>
+            <span class="status-spacer"></span>
+            <span class="fkeys hide-sm" aria-hidden="true"><kbd>F1</kbd> <span data-i18n="fkeys.short.F1">Hjälp</span> <kbd>F3</kbd> <span data-i18n="fkeys.short.F3">Sök</span> <kbd>F4</kbd> <span data-i18n="fkeys.short.F4">Ladda upp</span> <kbd>F10</kbd> <span data-i18n="fkeys.short.F10">Kommandon</span></span>
+            <button class="status-btn" id="helpBtn" type="button" data-i18n-aria-label="help.title" data-i18n-title="help.title"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></button>
+            <button class="status-btn footer-copy" id="footerAbout" type="button"><span id="footerCopy">© 2026 Vinicio Atiencia</span> · <span id="appVersion">v3.0.0</span></button>
+        </footer>
+    </div>
+
+    <!-- ================= DETAILS PANEL ================= -->
+    <aside class="details glass" id="detailsPanel" aria-labelledby="detailsTitle" hidden>
+        <div class="details-header">
+            <h2 id="detailsTitle" tabindex="-1" data-i18n="details.title">Detaljer</h2>
+            <button class="icon-btn icon-btn-sm" id="detailsClose" type="button" data-i18n-aria-label="details.close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="details-body" id="detailsBody"></div>
+    </aside>
+
+    <!-- ================= SELECTION BAR ================= -->
+    <div class="selection-bar glass" id="selectionBar" role="toolbar" data-i18n-aria-label="selection.toolbar" hidden>
+        <span class="selection-count" id="selectionCount" aria-live="polite"></span>
+        <button class="btn btn-ghost" type="button" data-bulk="download"><i class="fa-solid fa-download" aria-hidden="true"></i> <span class="btn-label" data-i18n="file.download">Ladda ner</span></button>
+        <button class="btn btn-ghost" type="button" data-bulk="zip"><i class="fa-solid fa-file-zipper" aria-hidden="true"></i> <span class="btn-label">ZIP</span></button>
+        <button class="btn btn-ghost" type="button" data-bulk="favorite"><i class="fa-solid fa-star" aria-hidden="true"></i> <span class="btn-label" data-i18n="fav.title">Favorit</span></button>
+        <button class="btn btn-ghost" type="button" data-bulk="tag"><i class="fa-solid fa-tag" aria-hidden="true"></i> <span class="btn-label" data-i18n="tags.menuShort">Etikett</span></button>
+        <button class="btn btn-ghost" type="button" data-bulk="move"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i> <span class="btn-label" data-i18n="file.move">Flytta</span></button>
+        <button class="btn btn-ghost" type="button" data-bulk="restore"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span class="btn-label" data-i18n="trash.restore">Återställ</span></button>
+        <button class="btn btn-danger" type="button" data-bulk="delete" id="deleteSelectedBtn"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> <span class="btn-label" data-i18n="common.delete">Radera</span></button>
+        <button class="btn btn-danger" type="button" data-bulk="purge"><i class="fa-solid fa-ban" aria-hidden="true"></i> <span class="btn-label" data-i18n="trash.purgeTitle">Radera permanent</span></button>
+        <button class="icon-btn icon-btn-sm" type="button" id="selectionClear" data-i18n-aria-label="selection.clear"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+
+    <!-- ================= UPLOAD QUEUE ================= -->
+    <section class="queue-panel glass" id="queuePanel" aria-labelledby="queueHeading" hidden>
+        <div class="queue-head">
+            <h2 id="queueHeading" data-i18n="queue.title">Uppladdningskö</h2>
+            <button class="btn btn-ghost btn-sm" id="queueRetryAll" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span data-i18n="queue.retryFailed">Försök igen</span></button>
+            <button class="btn btn-ghost btn-sm" id="queueClear" type="button" data-i18n="queue.clear">Rensa</button>
+            <button class="icon-btn icon-btn-sm" id="queueClose" type="button" data-i18n-aria-label="queue.close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <ul class="queue-list" id="queueList"></ul>
+    </section>
+
+    <!-- ================= OVERLAYS ================= -->
+    <div class="drop-overlay" id="dropOverlay" aria-hidden="true" hidden>
+        <div class="drop-overlay-inner glass">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <p id="dropOverlayText"></p>
+            <small data-i18n="drop.hint">Släpp på en mapp i sidopanelen för att ladda upp dit</small>
+        </div>
+    </div>
+    <div class="context-menu glass" id="contextMenu" role="menu" hidden></div>
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-relevant="additions"></div>
+    <div id="modalRoot"></div>
+
+    <noscript><p class="noscript">Delad Mapp Online kräver JavaScript. · Requiere JavaScript. · Requires JavaScript.</p></noscript>
+
+    <!-- Firebase compat v10.8.0 -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+    <!-- App (order matters) -->
+    <script src="js/config.js"></script>
+    <script src="js/locales/sv.js"></script>
+    <script src="js/locales/es.js"></script>
+    <script src="js/locales/en.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/user.js"></script>
+    <script src="js/tools.js"></script>
+    <script src="js/notes.js"></script>
+    <script src="js/manual.js"></script>
+    <script src="js/sync-panel.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

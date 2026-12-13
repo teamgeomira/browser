@@ -1,0 +1,34 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "shared_files": {
+      ".read": "auth != null",
+      "$folder": {
+        "$file": {
+          ".write": "auth != null",
+          ".validate": "!newData.exists() || newData.hasChildren(['filename'])",
+          "filename": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 255" },
+          "size": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        }
+      }
+    },
+    "folders": {
+      ".read": "auth != null",
+      "$key": {
+        ".write": "auth != null",
+        ".validate": "!newData.exists() || newData.hasChildren(['name'])",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 60" }
+      }
+    },
+    "custom_folders": { ".read": "auth != null", ".write": "auth != null" },
+    "notes": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null",
+        "content": { ".validate": "newData.isString() && newData.val().length <= 20000" }
+      }
+    },
+    "presence": { ".read": "auth != null", "$id": { ".write": "auth != null" } }
+  }
+}

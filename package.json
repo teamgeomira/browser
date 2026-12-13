@@ -1,0 +1,21 @@
+{
+  "name": "delad-mapp-online",
+  "version": "3.0.0",
+  "description": "Delad Mapp Online – share files between users in real time (web app + desktop sync agent).",
+  "main": "server/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "start:headless": "node server/server.js --no-browser",
+    "new-token": "node server/server.js --new-token",
+    "check": "node --check server/server.js && for f in public/js/*.js public/js/locales/*.js; do node --check $f || exit 1; done"
+  },
+  "engines": { "node": ">=18.17" },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "express": "^4.21.2"
+  },
+  "author": "Vinicio Atiencia",
+  "license": "MIT",
+  "keywords": ["file-sharing", "firebase", "realtime", "sync"]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Delad Mapp Online",
+  "short_name": "Delad Mapp",
+  "description": "Dela filer snabbt mellan användare i realtid · © 2026 Vinicio Atiencia",
+  "lang": "sv",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b18",
+  "theme_color": "#070b18",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ladda upp", "url": "./index.html#upload" },
+    { "name": "Anteckningar", "url": "./index.html#notes" }
+  ]
+}
