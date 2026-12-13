@@ -8,8 +8,12 @@
         "$file": {
           ".write": "auth != null",
           ".validate": "!newData.exists() || newData.hasChildren(['filename'])",
-          "filename": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 255" },
-          "size": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+          "filename": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 255"
+          },
+          "size": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
         }
       }
     },
@@ -18,17 +22,33 @@
       "$key": {
         ".write": "auth != null",
         ".validate": "!newData.exists() || newData.hasChildren(['name'])",
-        "name": { ".validate": "newData.isString() && newData.val().length <= 60" }
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        }
       }
     },
-    "custom_folders": { ".read": "auth != null", ".write": "auth != null" },
+    "custom_folders": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
     "notes": {
       ".read": "auth != null",
       "$id": {
         ".write": "auth != null",
-        "content": { ".validate": "newData.isString() && newData.val().length <= 20000" }
+        "content": {
+          ".validate": "newData.isString() && newData.val().length <= 20000"
+        }
       }
     },
-    "presence": { ".read": "auth != null", "$id": { ".write": "auth != null" } }
+    "presence": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null"
+      }
+    },
+    "underlag": {
+      ".read": true,
+      ".write": "auth != null"
+    }
   }
 }
